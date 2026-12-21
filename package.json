@@ -1,0 +1,12 @@
+{
+  "name": "3d-games-server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/dev.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "games": "node scripts/games.mjs",
+    "check": "node scripts/check.mjs"
+  }
+}

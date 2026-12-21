@@ -1,0 +1,12 @@
+.check/
+.env
+.env.*
+!.env.example
+*.sqlite*
+node_modules/
+.DS_Store
+dist/
+
+.secret
+public/3d-games/api/private/*
+!public/3d-games/api/private/.htaccess

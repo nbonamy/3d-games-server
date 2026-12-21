@@ -1,0 +1,170 @@
+@import '@fontsource/barlow-condensed/latin-800-italic.css';
+
+:root {
+  color-scheme: dark;
+  color: #fff;
+  background: #101829;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+body {
+  margin: 0;
+}
+main {
+  display: grid;
+  grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
+  min-height: 100vh;
+  min-height: 100dvh;
+  --seam: min(6vw, 11vh);
+  --pad: 2.7vw;
+}
+a {
+  isolation: isolate;
+  position: relative;
+  display: grid;
+  align-items: end;
+  overflow: hidden;
+  color: inherit;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.rainline {
+  --accent: #deff3d;
+  background: #16223a;
+}
+.alpenglow {
+  --accent: #ff622e;
+  background: #4a6786;
+}
+.snooker {
+  --accent: #ffce72;
+  background: #074f39;
+}
+.rift {
+  --accent: #ff521d;
+  background: #39462b;
+}
+img,
+a::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+img {
+  z-index: -2;
+  object-fit: cover;
+  object-position: 50% 56%;
+  transition: transform 1.15s var(--ease);
+}
+a::after {
+  content: '';
+  z-index: -1;
+  background: linear-gradient(0deg, rgb(3 9 21 / 91%), rgb(3 9 21 / 54%) 16%, transparent 36%);
+}
+.caption {
+  display: flex;
+  align-items: center;
+  gap: 0.16em;
+  padding: 0.6em var(--pad) 4vh;
+  font:
+    italic 800 min(4.5vw, 8vh, 5rem)/1 'Barlow Condensed',
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+}
+.mark {
+  height: 0.63em;
+  fill: var(--accent);
+}
+.play {
+  width: 0.74em;
+  margin-left: auto;
+  fill: currentColor;
+  transition:
+    transform 0.48s var(--ease),
+    fill 0.3s;
+}
+.play circle {
+  stroke: currentColor;
+  stroke-width: 1.3;
+  fill: var(--accent);
+  fill-opacity: 0;
+  transition:
+    fill-opacity 0.3s,
+    stroke 0.3s;
+}
+a:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -6px;
+}
+a:is(:hover, :focus-visible, :active) .play {
+  fill: #101829;
+  transform: scale(1.09);
+}
+a:is(:hover, :focus-visible, :active) .play circle {
+  stroke: var(--accent);
+  fill-opacity: 1;
+}
+@media (hover: hover) {
+  a:hover img {
+    transform: scale(1.055);
+  }
+}
+/* Both halves of the diagonal meet at the centre of the viewport. */
+.rainline {
+  margin-right: calc(-1 * var(--seam));
+}
+.rainline,
+.snooker {
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--seam)) 100%, 0 100%);
+}
+.rift {
+  margin-left: calc(-1 * var(--seam));
+}
+.alpenglow,
+.rift {
+  clip-path: polygon(calc(var(--seam) - 1px) 0, 100% 0, 100% 100%, 0 100%);
+}
+.rainline .caption,
+.snooker .caption {
+  padding-left: max(var(--pad), env(safe-area-inset-left));
+  padding-right: calc(var(--pad) + var(--seam));
+}
+.alpenglow .caption,
+.rift .caption {
+  padding-left: calc(var(--pad) + 0.24 * var(--seam));
+  padding-right: max(var(--pad), env(safe-area-inset-right));
+}
+.snooker .caption,
+.rift .caption {
+  padding-bottom: max(4vh, env(safe-area-inset-bottom));
+}
+.alpenglow img {
+  object-position: 50% 70%;
+}
+.snooker img {
+  object-position: 50% 66%;
+}
+.rift img {
+  object-position: 50% 71%;
+}
+@media (aspect-ratio < 1/1) {
+  main {
+    --pad: 3.4vw;
+  }
+  .caption {
+    font-size: 5.85vw;
+    padding-bottom: max(3vh, env(safe-area-inset-bottom));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  a img,
+  a .play,
+  a .play circle {
+    transition: none;
+  }
+  a:hover img,
+  a:is(:hover, :focus-visible, :active) .play {
+    transform: none;
+  }
+}

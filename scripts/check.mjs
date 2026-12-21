@@ -1,10 +1,8 @@
-import { createRequire } from 'node:module'
-import { resolve } from 'node:path'
+import { chromium } from 'playwright'
 import { randomUUID } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import assert from 'node:assert/strict'
 
-const { chromium } = createRequire(resolve('../3d/package.json'))('playwright')
 const live = process.argv.includes('--live')
 const { ARCADE_ORIGIN: origin, ARCADE_HOST: host } = process.env
 if (live) {

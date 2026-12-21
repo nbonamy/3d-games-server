@@ -1,8 +1,6 @@
-import { createRequire } from 'node:module'
-import { resolve } from 'node:path'
+import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 
-const { chromium } = createRequire(resolve('../3d/package.json'))('playwright')
 const site = 'http://127.0.0.1:8787/3d-games/'
 const selected = process.argv.slice(2)
 const browser = await chromium.launch({
@@ -35,7 +33,7 @@ try {
         else await page.waitForSelector(game === 'rift' ? 'body[data-state=ride]' : 'body[data-state=riding]')
         await page.locator('#pause')[touch ? 'tap' : 'click']()
       }
-      const back = page.getByRole('link', { name: /back to game selection/i })
+      const back = page.getByRole('link', { name: /game selection/i })
       await back.waitFor({ state: 'visible' })
       await activate(back)
       await page.waitForURL(site)

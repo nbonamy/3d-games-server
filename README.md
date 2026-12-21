@@ -6,16 +6,20 @@ The server publishes the game selector and a shared arcade API on the same origi
 
 ## Local development
 
-Use Node.js 22.12 or newer and PHP 8.2+ with PDO SQLite (SQLite 3.35+) and zlib. Set `PHP` to the CLI executable if needed. For the selector, fonts and browser tests, run `npm ci` in the sibling checkouts `3d`, `3d-race`, `3d-snow`, `3d-snooker` and `3d-mtb`. The API tests only need Node.js and PHP.
+Use Node.js 22.12 or newer and PHP 8.2+ with PDO SQLite (SQLite 3.35+) and zlib. Set `PHP` to the CLI executable if needed. The [homepage](homepage/) and API build from this checkout alone.
 
 ```sh
+npm ci
 npm test
 npm run build
-npm run games
 npm run dev
 ```
 
-Open [the local selector](http://127.0.0.1:8787/3d-games/). From a second terminal, run `npm run check` for two independent browser profiles. Run `node scripts/navigation.mjs` to exercise the game menus with keyboard and touch. Rebuild an individual local game with, for example, `npm run games -- rift`. The builds stay in this project. The PHP development server binds to loopback and keeps its data under the ignored `.check/dev` folder. Running the selector and the games from this one origin lets them share browser identity.
+Open [the local selector](http://127.0.0.1:8787/3d-games/). The PHP development server binds to loopback and keeps its data under the ignored `.check/dev` folder. From a second terminal, install Chromium with `npx playwright install chromium` if needed and run `npm run check` to verify the API with two independent browser profiles.
+
+To play the games locally, run `npm ci` in the sibling checkouts `3d-race`, `3d-snow`, `3d-snooker` and `3d-mtb`, then run `npm run games` here. The builds stay in this project and share the selector's origin and browser identity. Rebuild one game with `npm run games -- rift`.
+
+With the combined preview running, use `npm run games:test` to check the selector at ten viewport sizes, launch all four games and return via browser Back. Run `node scripts/navigation.mjs` to exercise the game menus with keyboard and touch.
 
 ## HTTP API
 
@@ -46,7 +50,7 @@ export ARCADE_ORIGIN=https://example.org
 export ARCADE_PHP=php  # remote CLI executable
 ```
 
-Load the settings with `. ./.env.deploy` if saved locally, then run `scripts/deploy.sh`. The script runs the tests, builds the selector from `../3d/games`, checks that Apache blocks the private directory, initializes the production secret on first use, then uploads only the API and selector. Each game is published separately. The Apache handler must execute PHP, support SetEnvIf for Authorization forwarding and honor the directory access rules.
+Run `npm ci` and load the settings with `. ./.env.deploy` if saved locally, then run `scripts/deploy.sh`. The script runs the tests, builds the selector from `homepage/`, checks that Apache blocks the private directory, initializes the production secret on first use, then uploads only the API and selector. Each game is published separately. The Apache handler must execute PHP, support SetEnvIf for Authorization forwarding and honor the directory access rules.
 
 After deployment, `node scripts/check.mjs --live` exercises two browser profiles on a unique test board, deletes just that board by SSH and verifies cleanup. Never use real player boards for test writes.
 

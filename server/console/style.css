@@ -1,0 +1,123 @@
+@font-face { font-family: Inter; font-weight: 100 900; src: url(/assets/console.woff2) format('woff2'); font-display: swap }
+* { box-sizing: border-box }
+:root { --ink: #171d35; --muted: #656c82; --line: #e1e4ed; --accent: #5549de }
+body { margin: 0; background: #f5f6fa; color: var(--ink); font: 14px/1.45 Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums }
+header { background: white; border-bottom: 1px solid var(--line) }
+main, nav { width: min(1190px, 92%); margin: auto }
+nav, .brand, .toolbar, .date, button, .heading, #legend, #modes div, #tip div, #tip b { display: flex; align-items: center }
+nav { height: 70px; gap: 24px }
+.brand { color: inherit; text-decoration: none; font-size: 20px; letter-spacing: -.055em; font-weight: 820; gap: 11px; margin-right: auto }
+.brand i { width: 7px; height: 22px; background: #7265ff; margin: 0 11px; transform: skew(-18deg); box-shadow: -9px 0 #36c4b5, 9px 0 #fa8976 }
+#live { font-size: 13px; font-weight: 550 }
+#live::before { content: ''; display: inline-block; vertical-align: 1px; border-radius: 50%; width: 7px; height: 7px; background: #12a682; box-shadow: 0 0 0 4px #dff8ef; margin-right: 10px }
+button, select, input, .date { font: inherit; font-size: 13px; font-weight: 550; color: inherit; border: 1px solid #d9deea; background: white; border-radius: 9px; height: 39px; padding: 0 13px; min-width: 0 }
+button, select { cursor: pointer }
+button { justify-content: center; gap: 8px }
+button:disabled { opacity: .6; cursor: default }
+button:hover, select:hover { border-color: #9da2b6 }
+#logout { border: none; color: var(--muted); padding-right: 0 }
+#logout:hover { color: var(--ink) }
+#export, form button { background: var(--accent); color: white; border: none }
+#export:hover, form button:hover { background: #463bc0 }
+.toolbar { margin: 35px 0 23px; gap: 10px }
+.date { gap: 8px; color: var(--muted) }
+.date input { color: var(--ink); border: none; height: 34px; padding: 0 }
+h1, h2, p { margin: 0 }
+h1 { font-size: clamp(29px, 3vw, 36px); letter-spacing: -.05em; margin-right: auto; font-weight: 740 }
+h2 { font-size: 18px; letter-spacing: -.035em; font-weight: 680 }
+#status:not(:empty) { margin: 1rem 0 }
+#metrics, .panel, form { background: white; border-radius: 18px; border: 1px solid var(--line); box-shadow: 0 3px 6px #13182b03 }
+#metrics { display: grid; grid-template-columns: repeat(5, 1fr); padding: 23px 0; font-size: 13px; color: var(--muted); font-weight: 550 }
+#metrics div { padding: 0 clamp(14px, 2.2vw, 32px) }
+#metrics div + div { border-left: 1px solid var(--line) }
+strong, small { display: block }
+#metrics strong { font-size: clamp(24px, 2.4vw, 34px); letter-spacing: -.055em; font-weight: 690; color: var(--ink); margin: 4px 0 3px; white-space: nowrap }
+small { font-size: 12px; font-weight: 450 }
+.panel { padding: 24px 27px; min-width: 0 }
+.trend { background: #191f3b; color: white; border: 0; margin: 20px 0 }
+.heading { justify-content: space-between }
+#range, #legend, #chart span { color: #b7bfd7; font-size: 12px }
+#chart { position: relative; height: 212px; margin: 30px 0 46px }
+#chart p { position: absolute; inset: 0; display: grid; place-items: center; color: #b7bfd7 }
+.grid { display: flex; flex-direction: column; justify-content: space-between; height: 100% }
+.tick { position: relative; border-top: 1px solid #ffffff1c; margin-left: 44px }
+.tick span { position: absolute; right: calc(100% + 13px); transform: translateY(-55%) }
+#bars { position: absolute; inset: 0 0 0 44px; display: flex }
+#bars button { height: 100%; flex: 1; background: transparent; padding: 0; border: 0; position: relative; flex-direction: column-reverse; justify-content: flex-start; gap: 0; border-radius: 3px }
+#bars button:hover, #bars button:focus-visible { background: #ffffff10 }
+#bars i { width: 72%; max-width: 68px; min-height: 1px; background: var(--color) }
+#bars i:last-of-type { border-radius: 3px 3px 0 0 }
+#bars span { position: absolute; top: calc(100% + 10px); white-space: nowrap; font-size: 11px }
+#bars button:first-child span { left: 0 }
+#bars button:last-child span { right: 0 }
+#tip { position: absolute; bottom: 28%; z-index: 1; background: white; color: var(--ink); padding: 12px 15px; border-radius: 10px; font-size: 12px; width: 176px; box-shadow: 0 4px 28px #0e11244a; pointer-events: none }
+#tip div { margin-top: 4px }
+#tip strong, #modes b { margin-left: auto }
+#legend { gap: 10px 24px; flex-wrap: wrap; justify-content: center; color: #e2e5f4 }
+.rainline { --color: #9082ff }
+.alpenglow { --color: #43d5cb }
+.rift { --color: #ff917a }
+.snooker { --color: #e6ce60 }
+.serre-che { --color: #5daafa }
+.sundive { --color: #f28dc7 }
+.rally-bay { --color: #a2dc75 }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 3px; background: var(--color); margin-right: 8px; flex: none }
+.columns { display: grid; grid-template-columns: 2fr 1fr; gap: 20px }
+.scroll { overflow: auto }
+table { border-collapse: collapse; width: 100%; text-align: right; white-space: nowrap; font-size: 13px; margin-top: 10px }
+th { font-weight: 570 }
+th:first-child { text-align: left }
+td, th { padding: 12px 0 12px 12px; border-bottom: 1px solid #eff0f5 }
+th:first-child { padding-left: 0 }
+thead th, #modes span, footer, #modes p { font-size: 12px; color: var(--muted); font-weight: 450 }
+#modes { margin-top: 10px }
+#modes div { border-bottom: 1px solid #eff0f5; font-size: 13px; padding: 12px 0; text-transform: capitalize; overflow-wrap: anywhere }
+#modes span { margin-right: 8px; white-space: nowrap }
+#modes b { padding-left: 8px }
+#modes div:last-child, tbody tr:last-child > * { border: none }
+footer { margin: 22px 0 40px }
+.login { min-height: 100svh; display: grid; place-items: center; background: #191f3b }
+.login main { width: min(390px, 92%) }
+.login .brand { color: white; justify-content: center; margin-bottom: 25px; font-size: 24px }
+form { padding: 32px; box-shadow: 0 25px 55px #12153070 }
+form label { display: block; font-size: 13px; font-weight: 550; margin: 22px 0 7px }
+form input, form button { width: 100%; height: 45px; font-size: 16px }
+form button { margin-top: 17px; font-size: 14px }
+form p:not(:empty) { color: #ab2433; margin-top: 14px }
+@media (max-width: 970px) {
+  .columns { grid-template-columns: 1fr }
+  .toolbar { flex-wrap: wrap }
+  h1 { width: 100% }
+  #metrics { grid-template-columns: repeat(3, 1fr); row-gap: 22px }
+  #metrics div:nth-child(4) { border: none }
+}
+@media (max-width: 640px) {
+  nav { height: 58px; gap: 12px }
+  .brand { font-size: 17px }
+  #live, #logout { font-size: 11px }
+  #logout { padding: 0 }
+  .toolbar { margin: 20px 0 16px; display: grid; grid-template-columns: 1fr auto; gap: 8px }
+  h1 { grid-column: span 2 }
+  .date { padding: 0 9px; font-size: 12px }
+  .date input { width: 100%; font-size: 12px }
+  #metrics { grid-template-columns: 1fr 1fr; padding: 16px 0; gap: 14px 0 }
+  #metrics div:first-child { grid-column: span 2; border-bottom: 1px solid var(--line); padding-bottom: 12px; display: flex; align-items: baseline; gap: 10px }
+  #metrics div:nth-child(even) { border: none }
+  #metrics strong { font-size: 23px }
+  small { font-size: 11px }
+  .panel { padding: 17px 14px }
+  .trend { margin: 14px 0 }
+  #chart { height: 160px }
+  #bars { left: 31px }
+  .tick { margin-left: 31px }
+  .tick span { right: calc(100% + 6px) }
+  #bars span.minor { display: none }
+  #bars span, #range, #chart span { font-size: 10px }
+  #legend { gap: 9px 13px; font-size: 11px }
+  .columns { gap: 14px }
+  table { font-size: 12px }
+  td, th { padding: 11px 0 11px 6px }
+  thead th { font-size: 11px }
+  th:first-child { position: sticky; left: 0; background: white }
+  th .dot { width: 7px; height: 7px; margin-right: 5px }
+}

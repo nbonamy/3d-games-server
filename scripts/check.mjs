@@ -9,7 +9,7 @@ if (live) {
   assert.match(origin, /^https:\/\/[a-zA-Z0-9.-]+(:[0-9]+)?$/, 'Set ARCADE_ORIGIN to the HTTPS origin')
   assert.match(host, /^[a-zA-Z0-9_][a-zA-Z0-9_.@-]*$/, 'Set ARCADE_HOST to the SSH destination')
 }
-const site = (live ? origin : 'http://127.0.0.1:8787') + '/3d-games/'
+const site = (live ? origin : 'http://127.0.0.1:8787') + '/'
 const board = 'verify-' + randomUUID()
 const browser = await chromium.launch()
 try {
@@ -86,11 +86,11 @@ try {
       '-o',
       'BatchMode=yes',
       host,
-      "sqlite3 3d-games/api/private/scores.sqlite \"DELETE FROM runs WHERE game='rift' AND board='" +
+      "sudo -n -u games-arcade sqlite3 /var/lib/3d-games/scores.sqlite \"DELETE FROM runs WHERE game='rift' AND board='" +
         board +
         '\';"',
     ])
-    const list = await fetch(site + 'api/v1.php?action=scores&game=rift&metric=time&board=' + board)
+    const list = await fetch(site + 'api/v1?action=scores&game=rift&metric=time&board=' + board)
     assert.deepEqual((await list.json()).scores, [])
     console.log('Temporary live board removed')
   }

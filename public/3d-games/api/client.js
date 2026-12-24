@@ -1,5 +1,5 @@
 // One identity per browser origin. Neither the UUID nor the bearer appears in URLs.
-const endpoint = new URL('./v1.php', import.meta.url)
+const endpoint = new URL('./v1', import.meta.url)
 const playerKey = '3d-games.player.v1'
 const nameKey = '3d-games.name.v1'
 let player, session, pending, lastName

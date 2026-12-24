@@ -1,4 +1,0 @@
-SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
-<FilesMatch "^\.">
-  Require all denied
-</FilesMatch>

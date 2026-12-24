@@ -1,16 +1,12 @@
-import { spawn } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { join } from 'node:path'
+import { createApp } from '../server/app.mjs'
 
-export function serve(port, dir, root = 'public') {
-  const local = '.check/php/sapi/cli/php'
-  const php = process.env.PHP || (existsSync(local) ? local : 'php')
+export function serve(port, dir, root = 'public/3d-games', options = {}) {
   mkdirSync(dir, { recursive: true })
-  const secret = resolve(dir, '.secret')
+  const secret = join(dir, '.secret')
   if (!existsSync(secret)) writeFileSync(secret, randomBytes(32).toString('hex'), { mode: 0o600, flag: 'wx' })
-  return spawn(php, ['-S', '127.0.0.1:' + port, '-t', root, 'scripts/router.php'], {
-    env: { ...process.env, ARCADE_STORAGE: resolve(dir), ARCADE_SECRET: readFileSync(secret, 'utf8') },
-    stdio: ['ignore', 'inherit', 'pipe'],
-  })
+  const app = createApp({ dir, key: readFileSync(secret, 'utf8'), root, ...options })
+  return app.listen(port, '127.0.0.1')
 }

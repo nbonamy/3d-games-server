@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · 3D Games</title>
+  <link rel="stylesheet" href="/console/style.css">
+  <script type="module" src="/console/login.js"></script>
+</head>
+<body class="login">
+  <main>
+    <a class="brand" href="/"><i></i>3D Games</a>
+    <form method="post" action="/console/login">
+      <h1>Analytics</h1>
+      <label for="password">Console password</label>
+      <input required type="password" id="password" autocomplete="current-password" autofocus>
+      <button>Sign in <span aria-hidden="true">→</span></button>
+      <p role="alert"></p>
+    </form>
+  </main>
+</body>
+</html>

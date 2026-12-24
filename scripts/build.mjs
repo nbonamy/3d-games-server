@@ -11,10 +11,12 @@ await build({
   configFile: false,
   build: { outDir, emptyOutDir: false },
 })
-await mkdir(outDir + '/api/private', { recursive: true })
-for (const name of ['client.js', 'v1.php', '.htaccess', 'private/.htaccess']) {
+await rm(outDir + '/api', { recursive: true, force: true })
+await mkdir(outDir + '/api', { recursive: true })
+for (const name of ['client.js', 'multiplayer.js', 'analytics.js']) {
   await cp('public/3d-games/api/' + name, outDir + '/api/' + name)
 }
+await cp('node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2', outDir + '/assets/console.woff2')
 // The shared notices cover the selector and all four separately published games.
 const licenses = await Promise.all(
   [
@@ -27,3 +29,8 @@ const licenses = await Promise.all(
   ].map((name) => readFile('node_modules/' + name + '/LICENSE', 'utf8')),
 )
 await writeFile(outDir + '/licenses.txt', licenses.join('\n'))
+
+if (process.env.ARCADE_LEGACY_ORIGIN) {
+  const { buildTransfer } = await import('./transfer.mjs')
+  await buildTransfer(outDir, process.env.ARCADE_LEGACY_ORIGIN, process.env.ARCADE_ORIGIN)
+}

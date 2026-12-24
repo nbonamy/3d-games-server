@@ -1,12 +1,14 @@
 # 3D Games server
 
-[Connect a game](INTEGRATION.md)
+[Connect a game](INTEGRATION.md) · [Multiplayer](INTEGRATION.md#multiplayer) · [Analytics](#analytics)
 
 The server publishes the game selector and a shared arcade API on the same origin. Players can save three initials, compare their best runs with other browsers and load a replay. Time and points have independent rankings. Each browser retains up to 20 results per event, including their compressed trails. Each all-time board shows the best run from each browser.
 
+Multiplayer lets players create a room and invite friends with a six-character code. WebSockets carry room updates and gameplay, with optional direct WebRTC connections between each guest and the host. Each game controls its own lobby, simulation and rules.
+
 ## Local development
 
-Use Node.js 22.12 or newer and PHP 8.2+ with PDO SQLite (SQLite 3.35+) and zlib. Set `PHP` to the CLI executable if needed. The [homepage](homepage/) and API build from this checkout alone.
+Use Node.js 24 or newer. The [homepage](homepage/) and API build from this checkout alone.
 
 ```sh
 npm ci
@@ -15,15 +17,30 @@ npm run build
 npm run dev
 ```
 
-Open [the local selector](http://127.0.0.1:8787/3d-games/). The PHP development server binds to loopback and keeps its data under the ignored `.check/dev` folder. From a second terminal, install Chromium with `npx playwright install chromium` if needed and run `npm run check` to verify the API with two independent browser profiles.
+Open [the local selector](http://127.0.0.1:8787/). The Node.js development server keeps its data under the ignored `.check/dev` folder. It binds to loopback. From a second terminal, install Chromium with `npx playwright install chromium` if needed. Run `npm run check` for records and `npm run check:multiplayer` for a two-player session in independent browser profiles.
 
 To play the games locally, run `npm ci` in the sibling checkouts `3d-race`, `3d-snow`, `3d-snooker` and `3d-mtb`, then run `npm run games` here. The builds stay in this project and share the selector's origin and browser identity. Rebuild one game with `npm run games -- rift`.
 
 With the combined preview running, use `npm run games:test` to check the selector at ten viewport sizes, launch all four games and return via browser Back. Run `node scripts/navigation.mjs` to exercise the game menus with keyboard and touch.
 
-## HTTP API
+## Analytics
 
-All requests use `/3d-games/api/v1.php?action=…`. POST bodies are JSON. Prefer the [browser client](INTEGRATION.md) for session management, storage, retries on expired sessions and request shapes.
+Open the [local console](http://127.0.0.1:8787/console/) after `npm run build` and `npm run dev`. The development server generates a separate password in `.check/dev/.env` (0600) unless you supply `ARCADE_ANALYTICS_PASSWORD`. Run `npm run check:analytics` for an isolated browser test.
+
+Filter by game and a 7, 30 or 90 day window ending on any date. Hover, focus or tap a day for game counts. CSV includes daily counts and active milliseconds for every selected game, including days with zero plays.
+
+- A play is one attempt per playing screen. Restarts count again. Shared-screen multiplayer counts once, online games count once per participating screen. The first snapshot received determines the UTC day. Each game [reports its own starts and finishes](INTEGRATION.md#analytics).
+- Visits count distinct page loads with activity in the selection. Reloading creates a new visit. The client sends random visit and attempt IDs, a fixed game and mode, multiplayer status, coarse pointer availability, active time and progress. Touch is an estimate based on the primary pointer. No records identity, player names or room codes are needed.
+- Playtime excludes explicit pauses and hidden tabs. Playing now counts active attempts heard from in the last 90 seconds. The console refreshes every 30 seconds. Finish rate divides reported finishes by all plays. Interrupted or offline clients can leave attempts without a terminal event. Browser reports are best effort.
+- `POST /api/analytics` accepts JSON snapshots up to 1 KiB and returns 204. The server keeps one row per attempt, ignores duplicate and stale progress and limits ingestion to 300 requests per IP per minute. Reports at `GET /console/report?days=30&game=rift&end=YYYY-MM-DD` require a console session. All filters are optional.
+
+## Multiplayer
+
+The browser connects to `/api/realtime` on the same origin. One Node.js process holds active rooms in memory. Players can reconnect to the same seat for 15 seconds. The host leaving or timing out closes the room. Restarts end active rooms. See [the game integration guide](INTEGRATION.md#multiplayer) for messages, snapshots and connection options.
+
+## Records HTTP API
+
+All requests use `/api/v1?action=…`. POST bodies are JSON. Prefer the [browser client](INTEGRATION.md) for session management, storage, retries on expired sessions and request shapes.
 
 | Method | Action | Parameters | Result |
 | --- | --- | --- | --- |
@@ -40,18 +57,14 @@ The client keeps the UUID and last used initials in localStorage. It holds the 1
 
 Scores are browser-reported. The API checks inputs, limits writes and isolates personal history. It cannot certify that a run was played honestly. Do not rely on these boards for prize decisions. See [OWASP REST security guidance](https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html#api-keys).
 
-## Release
+## Hosting and releases
 
-Use an Apache site with PHP, SSH, rsync and the SQLite CLI. The SSH account should have a `3d-games/` directory in its home directory served at `/3d-games/`. Keep deployment settings in the shell or an ignored `.env.deploy` file. Use SSH keys through your SSH agent.
+Nginx serves the selector and game directories and proxies records, analytics, console and WebSocket traffic to a loopback-only Node.js service. The [systemd unit](deploy/3d-games.service) and [Nginx configuration](deploy/nginx.conf) use `DOMAIN` as a placeholder. Install Node.js, SQLite CLI, systemd, Nginx with TLS and an SSH account with the required deployment permissions.
 
-```sh
-export ARCADE_HOST=example.org
-export ARCADE_ORIGIN=https://example.org
-export ARCADE_PHP=php  # remote CLI executable
-```
+- The `games-arcade` system user owns `/var/lib/3d-games/` (0700). Keep `scores.sqlite` and `.env` there with mode 0600. The environment file holds `ARCADE_SECRET`, a private 64-character hexadecimal key. Back up the key and database together using SQLite's online backup. Changing the key breaks ownership of existing records.
+- Set a separate, randomly generated `ARCADE_ANALYTICS_PASSWORD` in the same private environment file for `/console/`. Without it, sign-in is disabled. Install the `/console/` and `/api/analytics` locations from the Nginx template and validate with `nginx -t` before reload. Keep `/api/analytics.js` static. Console sessions use an HttpOnly, SameSite=Strict cookie with Secure on the HTTPS service. Sessions expire after eight hours or on service restart. Five failed logins per IP trigger a cooldown of up to ten minutes.
+- The service creates `analytics.sqlite` in the private storage directory. Back it up separately using SQLite online backup to retain play history. Gameplay analytics never require changing the signing key or the records database.
+- Service releases go in `/opt/3d-games/releases/`. The `current` symlink selects the active release. Games publish independently under `/opt/3d-games/games/<game>/`. Use a relative asset base and link back to `/`.
+- Put deployment settings in the shell or the ignored `.env.deploy`. Set `ARCADE_HOST` to the SSH destination and `ARCADE_ORIGIN` to the HTTPS origin. For a site migration, set `ARCADE_LEGACY_ORIGIN` to the comma-separated HTTPS origins allowed to transfer local game data. The build generates the receiving page and separate legacy pages in `dist/redirect/`. The legacy pages expect `play.html` beside each entry point for fallback during DNS propagation.
 
-Run `npm ci` and load the settings with `. ./.env.deploy` if saved locally, then run `scripts/deploy.sh`. The script runs the tests, builds the selector from `homepage/`, checks that Apache blocks the private directory, initializes the production secret on first use, then uploads only the API and selector. Each game is published separately. The Apache handler must execute PHP, support SetEnvIf for Authorization forwarding and honor the directory access rules.
-
-After deployment, `node scripts/check.mjs --live` exercises two browser profiles on a unique test board, deletes just that board by SSH and verifies cleanup. Never use real player boards for test writes.
-
-The production secret and database are generated on the host in the access-denied `3d-games/api/private/` directory, with mode 0600. The package uses an explicit deployment file list. Never copy the private directory into a repo. Protect the database and signing key together when backing up. Use SQLite's online backup API for a consistent snapshot. Changing the signing key also changes the pseudonyms used to find personal scores.
+After `npm ci`, load your settings and run `scripts/deploy.sh` for an approved release. It tests, builds and switches the selector and API, then checks service health. Run `node scripts/check.mjs --live` to check two profiles on a disposable board and verify its removal. Never test writes on player boards.

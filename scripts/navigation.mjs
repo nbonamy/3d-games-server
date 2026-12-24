@@ -1,7 +1,7 @@
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 
-const site = 'http://127.0.0.1:8787/3d-games/'
+const site = process.env.SITE ?? 'http://127.0.0.1:8787/'
 const selected = process.argv.slice(2)
 const browser = await chromium.launch({
   args: process.platform === 'darwin' ? ['--use-angle=metal', '--enable-gpu'] : [],

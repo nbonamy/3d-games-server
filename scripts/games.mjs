@@ -1,3 +1,4 @@
+import { adaptPaths } from './paths.mjs'
 // Optional local game builds share a browser origin, without changing any game's own dist.
 import { execFileSync } from 'node:child_process'
 import { resolve } from 'node:path'
@@ -14,4 +15,5 @@ for (const name of requested.length ? requested : Object.keys(games)) {
       stdio: 'inherit',
     },
   )
+  await adaptPaths(resolve('dist/3d-games', name))
 }

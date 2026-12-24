@@ -1,27 +1,22 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync, rmSync, readFileSync } from 'node:fs'
+import { DatabaseSync } from 'node:sqlite'
+import { createHmac } from 'node:crypto'
 import { tmpdir } from 'node:os'
 import { once } from 'node:events'
-import { createServer } from 'node:net'
 import { serve } from '../scripts/local.mjs'
 
 test('arcade records, authentication, browser ownership and trails', async (t) => {
-  const port = createServer().listen(0, '127.0.0.1')
-  await once(port, 'listening')
-  const { port: n } = port.address()
-  port.close()
   const dir = mkdtempSync(tmpdir() + '/arcade-')
-  const server = serve(n, dir)
+  const server = serve(0, dir)
+  await once(server, 'listening')
+  const n = server.address().port
   t.after(() => {
-    server.kill()
+    server.shutdown()
     rmSync(dir, { recursive: true, force: true })
   })
-  await once(server.stderr, 'data')
-  server.stderr.on('data', (data) => {
-    if (data.includes('Arcade:')) console.error(String(data))
-  })
-  const base = 'http://127.0.0.1:' + n + '/3d-games/api/v1.php?'
+  const base = 'http://127.0.0.1:' + n + '/api/v1?'
   async function api(action, query = {}, token, body, status = 200) {
     const headers = {}
     if (token) headers.Authorization = 'Bearer ' + token
@@ -153,6 +148,22 @@ test('arcade records, authentication, browser ownership and trails', async (t) =
   assert.equal(kept.at(-1).value, 80019)
   assert.equal((await save({ value: 90000 })).id, null)
   await api('ghost', { id: first.id, game: race.game }, null, null, 404)
+  // The old database stores compressed bytes as SQLite TEXT. Ownership and
+  // retry checks must still work with the original key and the same browser ID.
+  const legacy = new DatabaseSync(dir + '/scores.sqlite')
+  try {
+    const key = readFileSync(dir + '/.secret', 'utf8')
+    const owner = createHmac('sha256', key).update('player:' + player).digest('hex')
+    const row = legacy.prepare('SELECT owner,run_id FROM runs WHERE id=?').get(large.id)
+    assert.equal(row.owner, owner)
+    legacy.prepare('UPDATE runs SET ghost=CAST(ghost AS TEXT) WHERE id=?').run(large.id)
+    const recovered = await session(player)
+    const retry = await save({ board: 'monaco-gt-rain', value: 500000, ghost: trail, runId: row.run_id }, recovered, 200)
+    assert.equal(retry.id, large.id)
+    assert.deepEqual((await api('ghost', { id: large.id, game: race.game })).ghost, trail)
+  } finally {
+    legacy.close()
+  }
   // Requests from different browser IDs still share the IP write budget.
   let status
   for (let i = 0; i < 121; i++) {
